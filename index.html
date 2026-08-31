@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hazem-Tech AI Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-[100dvh] flex flex-col overflow-hidden relative select-none">
+
+    <!-- خلفية التعتيم -->
+    <div id="overlay" class="fixed inset-0 bg-black/75 z-30 hidden backdrop-blur-sm"></div>
+
+    <!-- القائمة الجانبية -->
+    <aside id="sidebar" class="w-72 bg-slate-900 border-l border-slate-800 flex flex-col justify-between p-5 fixed top-0 right-0 bottom-0 z-40 transform translate-x-full transition-transform duration-300 ease-out shadow-2xl">
+        <div class="space-y-6">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold">⚡</div>
+                    <span class="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 text-base">Hazem-Tech</span>
+                </div>
+                <button id="close-sidebar-btn" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+            </div>
+
+            <button id="new-chat-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-2xl text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+                <span class="text-lg">+</span> محادثة جديدة
+            </button>
+
+            <div class="pt-2">
+                <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-3">السجل الأخير</p>
+                <div id="history-list" class="space-y-1.5 max-h-[50vh] overflow-y-auto text-xs pr-1">
+                    <p class="text-slate-600 text-center py-6">لا يوجد سجل محادثات بعد</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-4 text-center">
+            Hazem-Tech AI Studio <span class="text-indigo-400 font-bold">v6.1</span>
+        </div>
+    </aside>
+
+    <!-- الهيدر العلوي -->
+    <header class="p-3 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between z-10 shrink-0">
+        <button id="open-sidebar-btn" class="bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
+            <span class="text-sm">☰</span>
+            <span>القائمة</span>
+        </button>
+        
+        <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+            <h1 class="font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300 text-base">Hazem-Tech AI</h1>
+        </div>
+        
+        <div class="w-12"></div>
+    </header>
+
+    <!-- منطقة المحادثة -->
+    <main id="chat-section" class="flex-1 overflow-y-auto p-4 space-y-4 max-w-3xl mx-auto w-full">
+        <div id="welcome-screen" class="text-center py-10 space-y-4">
+            <div class="w-16 h-16 bg-indigo-600/20 text-indigo-400 rounded-3xl mx-auto flex items-center justify-center text-3xl border border-indigo-500/30">🤖</div>
+            <div class="space-y-2">
+                <h2 class="font-extrabold text-xl text-slate-100">كيف يمكنني مساعدتك اليوم؟</h2>
+                <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">أنا جاهز للإجابة عن أسئلتك، تحليل الصور المرفوعة، توليد الصور الفنية، أو كتابة وتطوير الأكواد والتطبيقات.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- صندوق الإدخال السفلي -->
+    <footer class="p-3 border-t border-slate-800 bg-slate-900 shrink-0 relative z-20">
+        
+        <!-- قائمة (+) المنبثقة -->
+        <div id="plus-menu" class="hidden absolute bottom-16 right-4 bg-slate-800 border border-slate-700 rounded-2xl p-2 shadow-2xl space-y-1 w-56 z-30">
+            <button id="btn-upload" class="w-full text-right px-3 py-2.5 rounded-xl hover:bg-slate-700 text-xs text-slate-200 font-semibold flex items-center gap-2.5">
+                <span>🖼️</span> رفع صورة أو ملف
+            </button>
+            <button id="btn-gen-img" class="w-full text-right px-3 py-2.5 rounded-xl hover:bg-slate-700 text-xs text-slate-200 font-semibold flex items-center gap-2.5">
+                <span>✨</span> توليد صورة بالذكاء الاصطناعي
+            </button>
+            <button id="btn-gen-code" class="w-full text-right px-3 py-2.5 rounded-xl hover:bg-slate-700 text-xs text-slate-200 font-semibold flex items-center gap-2.5">
+                <span>💻</span> إنشاء كود / تطبيق
+            </button>
+        </div>
+
+        <!-- معاينة الصورة المرفوعة -->
+        <div id="image-preview-container" class="max-w-3xl mx-auto mb-2 hidden">
+            <div class="relative inline-block">
+                <img id="image-preview" class="w-16 h-16 object-cover rounded-xl border-2 border-indigo-500">
+                <button id="btn-remove-img" class="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center">✕</button>
+            </div>
+        </div>
+
+        <!-- شريط الكتابة -->
+        <div class="max-w-3xl mx-auto flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-2xl p-2 focus-within:border-indigo-500">
+            
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+            
+            <!-- زر (+) -->
+            <button id="plus-btn" class="w-9 h-9 rounded-xl hover:bg-slate-800 text-slate-300 flex items-center justify-center text-xl font-bold">
+                +
+            </button>
+
+            <!-- حقل النص -->
+            <input id="user-input" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 bg-transparent px-2 text-sm focus:outline-none text-slate-100 placeholder-slate-500">
+
+            <!-- زر الميكروفون -->
+            <button id="mic-btn" class="w-9 h-9 rounded-xl hover:bg-slate-800 text-slate-300 flex items-center justify-center text-lg">
+                🎤
+            </button>
+
+            <!-- زر الإرسال -->
+            <button id="send-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+                إرسال
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const GEMINI_API_KEY = "ضع_مفتاح_GEMINI_هنا";
+
+            let selectedBase64Image = null;
+            let currentMode = 'chat';
+
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            const plusMenu = document.getElementById('plus-menu');
+            const fileInput = document.getElementById('file-input');
+            const userInput = document.getElementById('user-input');
+            const chatSection = document.getElementById('chat-section');
+            const imagePreviewContainer = document.getElementById('image-preview-container');
+            const imagePreview = document.getElementById('image-preview');
+            const micBtn = document.getElementById('mic-btn');
+
+            // التحكم القائمة الجانبية
+            function toggleSidebar() {
+                sidebar.classList.toggle('translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+
+            document.getElementById('open-sidebar-btn').onclick = toggleSidebar;
+            document.getElementById('close-sidebar-btn').onclick = toggleSidebar;
+            overlay.onclick = toggleSidebar;
+
+            // زر المحادثة الجديدة
+            document.getElementById('new-chat-btn').onclick = () => {
+                toggleSidebar();
+                chatSection.innerHTML = `
+                    <div id="welcome-screen" class="text-center py-10 space-y-4">
+                        <div class="w-16 h-16 bg-indigo-600/20 text-indigo-400 rounded-3xl mx-auto flex items-center justify-center text-3xl border border-indigo-500/30">🤖</div>
+                        <div class="space-y-2">
+                            <h2 class="font-extrabold text-xl text-slate-100">كيف يمكنني مساعدتك اليوم؟</h2>
+                            <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">أنا جاهز للإجابة عن أسئلتك، تحليل الصور المرفوعة، توليد الصور الفنية، أو كتابة وتطوير الأكواد والتطبيقات.</p>
+                        </div>
+                    </div>
+                `;
+            };
+
+            // التحكم بـ قائمة (+)
+            document.getElementById('plus-btn').onclick = () => {
+                plusMenu.classList.toggle('hidden');
+            };
+
+            document.getElementById('btn-upload').onclick = () => {
+                plusMenu.classList.add('hidden');
+                fileInput.click();
+            };
+
+            document.getElementById('btn-gen-img').onclick = () => {
+                plusMenu.classList.add('hidden');
+                currentMode = 'image';
+                userInput.placeholder = "صف الصورة التي تريد تصميمها...";
+                userInput.focus();
+            };
+
+            document.getElementById('btn-gen-code').onclick = () => {
+                plusMenu.classList.add('hidden');
+                currentMode = 'app';
+                userInput.placeholder = "صف بالتفصيل الكود أو التطبيق المطلوب...";
+                userInput.focus();
+            };
+
+            // رفع الصورة ومعاينتها
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    selectedBase64Image = event.target.result.split(',')[1];
+                    imagePreview.src = event.target.result;
+                    imagePreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            };
+
+            document.getElementById('btn-remove-img').onclick = () => {
+                selectedBase64Image = null;
+                fileInput.value = '';
+                imagePreviewContainer.classList.add('hidden');
+            };
+
+            // الميكروفون
+            micBtn.onclick = () => {
+                const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!Speech) {
+                    alert("المتصفح لا يدعم الإدخال الصوتي، استخدم متصفح Chrome.");
+                    return;
+                }
+                const rec = new Speech();
+                rec.lang = 'ar-SA';
+                
+                rec.onstart = () => { micBtn.innerText = "🔴"; };
+                rec.onresult = (e) => {
+                    userInput.value += ' ' + e.results[0][0].transcript;
+                    micBtn.innerText = "🎤";
+                };
+                rec.onerror = () => { micBtn.innerText = "🎤"; };
+                rec.onend = () => { micBtn.innerText = "🎤"; };
+
+                try { rec.start(); } catch(err) { micBtn.innerText = "🎤"; }
+            };
+
+            // إرسال الرسالة
+            async function sendMessage() {
+                const text = userInput.value.trim();
+                if (!text && !selectedBase64Image) return;
+
+                const welcome = document.getElementById('welcome-screen');
+                if (welcome) welcome.remove();
+
+                if (currentMode === 'image') {
+                    chatSection.innerHTML += `<div class="flex justify-end"><div class="bg-purple-600 text-white rounded-2xl p-3 text-sm max-w-[80%]">طلب صورة: ${text}</div></div>`;
+                    const imgId = 'img-' + Date.now();
+                    chatSection.innerHTML += `<div class="flex justify-start"><div id="${imgId}" class="bg-slate-900 border border-slate-800 rounded-2xl p-3 text-xs text-purple-400">جاري إنشاء الصورة...</div></div>`;
+                    userInput.value = '';
+                    currentMode = 'chat';
+                    userInput.placeholder = "اكتب سؤالك هنا...";
+                    
+                    const img = new Image();
+                    img.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?width=800&height=800&nologo=true`;
+                    img.className = 'rounded-xl max-h-80 object-cover mt-2 w-full border border-slate-800';
+                    img.onload = () => { 
+                        const el = document.getElementById(imgId);
+                        if (el) { el.innerHTML = ''; el.appendChild(img); }
+                    };
+                    chatSection.scrollTop = chatSection.scrollHeight;
+                    return;
+                }
+
+                let userContent = text;
+                if (selectedBase64Image) {
+                    userContent += `<br><img src="${imagePreview.src}" class="w-32 h-32 object-cover rounded-xl mt-2 border border-slate-700">`;
+                }
+
+                chatSection.innerHTML += `<div class="flex justify-end"><div class="bg-indigo-600 text-white rounded-2xl p-3.5 text-sm max-w-[80%] leading-relaxed">${userContent}</div></div>`;
+                
+                const currentImgData = selectedBase64Image;
+                userInput.value = '';
+                selectedBase64Image = null;
+                fileInput.value = '';
+                imagePreviewContainer.classList.add('hidden');
+                chatSection.scrollTop = chatSection.scrollHeight;
+
+                const loadingId = 'load-' + Date.now();
+                chatSection.innerHTML += `<div id="${loadingId}" class="flex justify-start"><div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-400">جاري المعالجة والتحليل...</div></div>`;
+                chatSection.scrollTop = chatSection.scrollHeight;
+
+                let promptText = text;
+                if (currentMode === 'app') {
+                    promptText = "أنت مهندس برمجيات محترف. قم بإنشاء أكواد مشروع كامل بناءً على الطلب التالي: " + text;
+                    currentMode = 'chat';
+                    userInput.placeholder = "اكتب سؤالك هنا...";
+                }
+
+                const parts = [];
+                if (promptText) parts.push({text: promptText});
+                if (currentImgData) parts.push({inline_data: {mime_type: "image/jpeg", data: currentImgData}});
+
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({contents: [{parts: parts}]})
+                    });
+                    const data = await res.json();
+                    const reply = data.candidates[0].content.parts[0].text;
+
+                    const loader = document.getElementById(loadingId);
+                    if (loader) loader.remove();
+
+                    chatSection.innerHTML += `<div class="flex justify-start"><div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm max-w-[85%] leading-relaxed text-slate-200">${reply.replace(/\n/g, '<br>')}</div></div>`;
+                } catch(e) {
+                    const loader = document.getElementById(loadingId);
+                    if (loader) loader.remove();
+                    chatSection.innerHTML += `<div class="text-rose-400 text-xs py-2">حدث خطأ أثناء الاتصال، تأكد من إضافة مفتاح API الخاص بك بشكل صحيح.</div>`;
+                }
+                chatSection.scrollTop = chatSection.scrollHeight;
+            }
+
+            document.getElementById('send-btn').onclick = sendMessage;
+            userInput.onkeypress = (e) => {
+                if (e.key === 'Enter') sendMessage();
+            };
+        });
+    </script>
+</body>
+  </html>
